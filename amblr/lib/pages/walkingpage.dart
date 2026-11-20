@@ -24,17 +24,20 @@ class _WalkingpageState extends State<Walkingpage> {
 
   bool pauseup = false;
   String _document = '';
-  late final AmblrPauseDisplay _pausedisplay;
+
+  // save the route of this page
+  MaterialPageRoute<void>? _pauseRoute;
 
   late StreamSubscription<AccelerometerEvent> _accelerometerSubscription;
+
+  late final SpeechRecognition
+  _speech; //save the speech to text and the pause rote
+  MaterialPageRoute<void>? _pauseRoute;
 
   @override
   void initState() {
     super.initState();
 
-    _pausedisplay = AmblrPauseDisplay(
-      document: Note(title: '', body: _document),
-    );
     // TODO: pass the current transcribed document here instead of the empty string.
     // The speech-to-text should pause while the walking page is paused, so this only
     // needs a snapshot of the content recorded so far.
@@ -62,7 +65,7 @@ class _WalkingpageState extends State<Walkingpage> {
           context,
           MaterialPageRoute<void>(
             builder: (context) {
-              return _pausedisplay;
+              return Pausedisplay();
             },
           ),
         ).whenComplete(() {
