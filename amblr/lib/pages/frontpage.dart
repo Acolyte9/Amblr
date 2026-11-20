@@ -1,7 +1,7 @@
 import 'package:amblr/objects/note.dart';
 import 'package:amblr/objects/storagehandler.dart';
 import 'package:flutter/material.dart';
-
+import 'package:amblr/pages/listNote.dart';
 import 'walkingpage.dart';
 
 class Frontpage extends StatefulWidget {
@@ -17,148 +17,165 @@ class FrontClassExtension extends State<Frontpage> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: Colors.green,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            textStyle: const TextStyle(fontSize: 18),
-          ),
-        ),
-      ),
-      home: Scaffold(
-        appBar: AppBar(
-          flexibleSpace: Image.asset(
-            'assets/FirstPicExample.jpg',
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/FirstPicExample.jpg'),
             fit: BoxFit.cover,
           ),
-          actions: [
-            PopupMenuButton<String>(
-              itemBuilder: (context) => [
-                const PopupMenuItem<String>(
-                  value: 'about',
-                  child: Text('About'),
-                ),
-              ],
-              icon: const Icon(Icons.settings, color: Colors.white),
-              onSelected: (option) {
-                if (option == 'about') {
-                  showAboutDialog(context: context, applicationName: 'Amblr');
-                }
-              },
-            ),
-          ],
         ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Container(
-                height: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 150),
+
+            const Text(
+              'Amblr',
+              style: TextStyle(
+                fontSize: 24,
+                color: Colors.white,
+              ),
+            ),
+
+            const SizedBox(height: 24),
+
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                fixedSize: const Size(300, 60),
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.green,
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => Walkingpage(),
+                  ),
+                );
+              },
+              child: const Text('Start Walking Brainstorming'),
+            ),
+
+            const SizedBox(height: 40),
+
+            Expanded(
+              child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
                 decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(16)),
-                  image: DecorationImage(
-                    image: AssetImage('assets/FirstPicExample.jpg'),
-                    fit: BoxFit.cover,
+                  color: Color.fromRGBO(242, 206, 206, 0.6),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(28),
                   ),
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Amblr',
+                      'Recent Brainstorms',
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 80,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        fontSize: 20,
+                        color: Color.fromARGB(255, 48, 74, 1),
                       ),
                     ),
-                    const SizedBox(height: 30),
-                    Center(
-                      child: SizedBox(
-                        height: 70,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const Walkingpage(),
+
+                    Expanded(
+                      child: Container(
+                        margin: const EdgeInsets.all(16),
+                        child: ListView(
+                          shrinkWrap: true,
+                          children: [
+                            const Card(
+                              child: ListTile(
+                                leading: Icon(Icons.lightbulb_outline),
+                                title: Text('Ideas'),
+                                subtitle: Text('Amblr Amblr Amblr'),
+                                trailing: Icon(Icons.chevron_right),
                               ),
-                            );
-                          },
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Start Walking Brainstorming',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 23,
-                                  fontWeight: FontWeight.bold,
+                            ),
+
+                            const Card(
+                              child: ListTile(
+                                leading: Icon(Icons.chat_bubble_outline),
+                                title: Text('Chat'),
+                                subtitle: Text('Amblr Amblr Amblr'),
+                                trailing: Icon(Icons.chevron_right),
+                              ),
+                            ),
+
+                            // YOUR SCROLLABLE NOTES LIST
+                            Card(
+                              child: ListTile(
+                                leading: const Icon(
+                                  Icons.school_outlined,
                                 ),
+                                title: const Text(
+                                  'Recent brainstorms',
+                                ),
+                                subtitle: const Text(
+                                  'View your saved walking notes',
+                                ),
+                                trailing: const Icon(
+                                  Icons.chevron_right,
+                                ),
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const NotesList(),
+                                    ),
+                                  );
+                                },
                               ),
-                              SizedBox(width: 12),
-                              Icon(Icons.arrow_forward_ios),
-                            ],
-                          ),
+                            ),
+
+                            const Card(
+                              child: ListTile(
+                                leading: Icon(Icons.history),
+                                title: Text('History'),
+                                subtitle: Text('Amblr Amblr Amblr'),
+                                trailing: Icon(Icons.chevron_right),
+                              ),
+                            ),
+
+                            const Card(
+                              child: ListTile(
+                                leading: Icon(Icons.person),
+                                title: Text('Profile'),
+                                subtitle: Text('Amblr Amblr Amblr'),
+                                trailing: Icon(Icons.chevron_right),
+                              ),
+                            ),
+
+                            const Card(
+                              child: ListTile(
+                                leading: Icon(Icons.help_outline),
+                                title: Text('Help'),
+                                subtitle: Text('Amblr Amblr Amblr'),
+                                trailing: Icon(Icons.chevron_right),
+                              ),
+                            ),
+
+                            const Card(
+                              child: ListTile(
+                                leading: Icon(Icons.settings),
+                                title: Text('Settings'),
+                                subtitle: Text('Amblr Amblr Amblr'),
+                                trailing: Icon(Icons.chevron_right),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Expanded(
-                child: ColoredBox(
-                  color: const Color.fromARGB(
-                    255,
-                    235,
-                    227,
-                    160,
-                  ).withOpacity(0.4),
-                  child: FutureBuilder<List<Note>>(
-                    future: notesFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return const Center(
-                          child: Text('Could not load notes.'),
-                        );
-                      }
-
-                      if (!snapshot.hasData) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-
-                      final notes = snapshot.data!;
-                      if (notes.isEmpty) {
-                        return const Center(
-                          child: Text('No saved brainstorms yet.'),
-                        );
-                      }
-
-                      return ListView(
-                        padding: EdgeInsets.zero,
-                        children: [
-                          for (final note in notes)
-                            ListTile(
-                              title: Text(note.title ?? ''),
-                              subtitle: Text(
-                                note.body ?? '',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
