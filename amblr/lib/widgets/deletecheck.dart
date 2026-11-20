@@ -9,11 +9,13 @@ import 'package:flutter/material.dart';
 class AmblrDeleteCheck extends StatefulWidget {
   const AmblrDeleteCheck({
     super.key,
+    required this.id,
     required this.note,
     required this.storage,
   });
 
   final int id;
+  final Note note;
   final StorageHandler storage;
   // final (SOME KIND OF LIST OF FILES OR WAY TO INTERACT WITH SAVED FILES);
 
@@ -25,9 +27,13 @@ class _AmblrDeleteCheckState extends State<AmblrDeleteCheck> {
   // Dialog with text from https://www.appsdeveloperblog.com/alert-dialog-with-a-text-field-in-flutter/
   // final TextEditingController _inputController = TextEditingController();
   final ButtonStyle yesStyle = ElevatedButton.styleFrom(
-      textStyle: const TextStyle(fontSize: 20), backgroundColor: Colors.red);
+    textStyle: const TextStyle(fontSize: 20),
+    backgroundColor: Colors.red,
+  );
   final ButtonStyle noStyle = ElevatedButton.styleFrom(
-      textStyle: const TextStyle(fontSize: 20), backgroundColor: Colors.grey);
+    textStyle: const TextStyle(fontSize: 20),
+    backgroundColor: Colors.grey,
+  );
 
   // String valueText = "";
 
