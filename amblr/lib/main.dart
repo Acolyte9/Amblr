@@ -11,6 +11,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Frontpage();
+    return const MaterialApp(home: Frontpage());
   }
 }
