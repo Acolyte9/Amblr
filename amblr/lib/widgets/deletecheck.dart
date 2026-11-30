@@ -10,12 +10,12 @@ class AmblrDeleteCheck extends StatefulWidget {
   const AmblrDeleteCheck({
     super.key,
     required this.id,
-    required this.note,
+    // required this.note,
     required this.storage,
   });
 
   final int id;
-  final Note note;
+  // final Note note;
   final StorageHandler storage;
   // final (SOME KIND OF LIST OF FILES OR WAY TO INTERACT WITH SAVED FILES);
 

@@ -45,8 +45,9 @@ class _NotesListState extends State<NotesList> {
       builder: (_) {
         return AmblrDeleteCheck(
           storage: storage, 
-          // id: id, 
-          note: note);
+          id: id, 
+          // note: note
+          );
       },
     );
   }
