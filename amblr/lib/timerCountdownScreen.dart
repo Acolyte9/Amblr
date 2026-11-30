@@ -52,40 +52,62 @@ void startCountdown() {
   );
 }
 
+void pauseCountdown() {
+  timer?.cancel();
+
+  setState(() {
+    isRunning = false;
+  });
+}
 @override
 void dispose() {
   timer?.cancel();
   super.dispose();
 }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Walking Timer'),
-      ),
-   
-body: Center(
-  child: Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      Text(
-        formatTime(),
-        style: const TextStyle(
-          fontSize: 60,
-          fontWeight: FontWeight.bold,
+
+@override
+Widget build(BuildContext context) {
+  return Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text(
+          'Walking Countdown',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+          ),
         ),
+        const SizedBox(height: 20),
+        Text(
+          formatTime(),
+          style: const TextStyle(
+            fontSize: 60,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+  mainAxisAlignment: MainAxisAlignment.center,
+  children: [
+    ElevatedButton(
+      onPressed: isRunning || remainingSeconds == 0
+          ? null
+          : startCountdown,
+      child: Text(
+        remainingSeconds == 300 ? 'Start' : 'Resume',
       ),
-      const SizedBox(height: 20),
-      ElevatedButton(
-        onPressed: isRunning || remainingSeconds == 0
-            ? null
-            : startCountdown,
-        child: const Text('Start'),
-      ),
-    ],
-  ),
+    ),
+    const SizedBox(width: 12),
+    ElevatedButton(
+      onPressed: isRunning ? pauseCountdown : null,
+      child: const Text('Pause'),
+    ),
+  ],
 ),
-);
-  }
+      ],
+    ),
+  );
+}
 }

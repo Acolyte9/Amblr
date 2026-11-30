@@ -80,19 +80,17 @@ class FrontClassExtension extends State<Frontpage> {
                         color: Color.fromARGB(255, 48, 74, 1),
                       ),
                     ),
-
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.all(16),
-                        child: ListView(
-                          shrinkWrap: true,
-                          children: [
-                            const Card(
-                              child: ListTile(
-                                leading: Icon(Icons.lightbulb_outline),
-                                title: Text('Ideas'),
-                                subtitle: Text('Amblr Amblr Amblr'),
-                                trailing: Icon(Icons.chevron_right),
+                    const SizedBox(height: 30),
+                    Center(
+                      child: Builder(
+                        builder: (context) => SizedBox(
+                        height: 70,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const Walkingpage(),
                               ),
                             ),
 
@@ -130,7 +128,33 @@ class FrontClassExtension extends State<Frontpage> {
                                   );
                                 },
                               ),
-                            ),
+                              SizedBox(width: 12),
+                              Icon(Icons.arrow_forward_ios),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ColoredBox(
+                  color: const Color.fromARGB(
+                    255,
+                    235,
+                    227,
+                    160,
+                  ).withOpacity(0.4),
+                  child: FutureBuilder<List<Note>>(
+                    future: notesFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasError) {
+                        return const Center(
+                          child: Text('Could not load notes.'),
+                        );
+                      }
 
                             const Card(
                               child: ListTile(
