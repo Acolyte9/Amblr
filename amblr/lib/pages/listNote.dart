@@ -43,7 +43,10 @@ class _NotesListState extends State<NotesList> {
     showDialog(
       context: context,
       builder: (_) {
-        return AmblrDeleteCheck(storage: storage, id: id, note: note);
+        return AmblrDeleteCheck(
+          storage: storage, 
+          // id: id, 
+          note: note);
       },
     );
   }
