@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:amblr/timerCountdownScreen.dart';
 // import 'dart:nativewrappers/_internal/vm/lib/ffi_allocation_patch.dart';
 import 'package:amblr/objects/speechhandler.dart';
@@ -34,10 +35,6 @@ class _WalkingpageState extends State<Walkingpage> {
 
   late StreamSubscription<AccelerometerEvent> _accelerometerSubscription;
 
-  late final SpeechRecognition
-  _speech; //save the speech to text and the pause rote
-  MaterialPageRoute<void>? _pauseRoute;
-
   @override
   void initState() {
     super.initState();
@@ -61,8 +58,7 @@ class _WalkingpageState extends State<Walkingpage> {
     });
   }
 
-  void onSpeechRecognized()
-  {
+  void onSpeechRecognized() {
     setState(() {
       spokenWords.write(sr.getLastPartialText());
     });
@@ -82,7 +78,7 @@ class _WalkingpageState extends State<Walkingpage> {
           context,
           MaterialPageRoute<void>(
             builder: (context) {
-              return Pausedisplay();
+              return _pausedisplay;
             },
           ),
         ).whenComplete(() {
