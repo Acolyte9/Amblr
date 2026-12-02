@@ -112,17 +112,29 @@ class _WalkingpageState extends State<Walkingpage> {
       // it displays the walking map above the countdown timer.
       // Expanded gives more space to the map while keeping
       // the timer visible at the bottom of the walking page.
-    body: const Column(
-    children: [
-      //it displays the map in the upper half of the screen.
+   body: const Column(
+  children: [
+    // Map takes 40% of the available space.
     Expanded(
-      //// changed flex to 1 to give the countdown more room so its buttons are visible.
-      flex: 1,
+      flex: 2,
       child: WalkingMap(),
     ),
+
+    // Countdown takes 20% of the available space.
     Expanded(
       flex: 1,
       child: TimerCountDownScreen(),
+    ),
+
+    // Space reserved for the brainstorm editor.
+    Expanded(
+      flex: 2,
+      child: Center(
+        child: Text(
+          'Your brainstorm will appear here',
+          style: TextStyle(fontSize: 18),
+        ),
+      ),
     ),
   ],
 ),
