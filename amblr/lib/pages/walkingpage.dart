@@ -112,32 +112,67 @@ class _WalkingpageState extends State<Walkingpage> {
       // it displays the walking map above the countdown timer.
       // Expanded gives more space to the map while keeping
       // the timer visible at the bottom of the walking page.
-   body: const Column(
+
+body: Column(
   children: [
-    // Map takes 40% of the available space.
+    // Map and countdown share the same area.
     Expanded(
       flex: 2,
-      child: WalkingMap(),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: WalkingMap(),
+          ),
+
+          // Compact timer floating over the map.
+          const Positioned(
+            top: 12,
+            right: 12,
+            child: TimerCountDownScreen(),
+          ),
+        ],
+      ),
     ),
 
-    // Countdown takes 20% of the available space.
+    // Brainstorm editor area.
     Expanded(
-      flex: 1,
-      child: TimerCountDownScreen(),
-    ),
+      flex: 3,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Your Brainstorm',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 12),
 
-    // Space reserved for the brainstorm editor.
-    Expanded(
-      flex: 2,
-      child: Center(
-        child: Text(
-          'Your brainstorm will appear here',
-          style: TextStyle(fontSize: 18),
+            Expanded(
+              child: TextField(
+                maxLines: null,
+                expands: true,
+                textAlignVertical: TextAlignVertical.top,
+                decoration: InputDecoration(
+                  hintText: 'Write your ideas here...',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     ),
   ],
-),
+    ),
+
     );
   }
 }
