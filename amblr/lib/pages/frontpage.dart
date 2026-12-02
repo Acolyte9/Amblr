@@ -117,10 +117,38 @@ class FrontClassExtension extends State<Frontpage> {
                               // it checks and
                               // if the list of notes is empty, display a message to the user
 
+                              // Shows a notebook icon and a message when there are no saved notes.
                               if (notes.isEmpty) {
-                                return const Text(
-                                  'Nothing saved yet. Start a brainstorming session to save your ideas.',
-                                  textAlign: TextAlign.center,
+                                return const Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.list_alt_outlined,
+                                        size: 60,
+                                        color: Color.fromARGB(255, 41, 61, 2),
+                                      ),
+                                      SizedBox(height: 12),
+                                      Text(
+                                        'No Brainstorms Yet',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color.fromARGB(255, 41, 61, 2),
+                                        ),
+                                      ),
+                                      SizedBox(height: 6),
+                                      Text(
+                                        'Your ideas will appear here.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: Color.fromARGB(255, 48, 74, 1),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 );
                               }
 
