@@ -71,12 +71,11 @@ class FrontClassExtension extends State<Frontpage> {
                 Expanded(
                   child: Container(
                     width: double.infinity,
+                    margin: const EdgeInsets.fromLTRB(16, 0, 16, 30),
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     decoration: const BoxDecoration(
-                      color: Color.fromARGB(190, 242, 229, 190),
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
-                      ),
+                      color: Color.fromARGB(189, 231, 221, 190),
+                      borderRadius: BorderRadius.all(Radius.circular(28)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
