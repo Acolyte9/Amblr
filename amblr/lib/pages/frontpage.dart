@@ -148,13 +148,8 @@ class FrontClassExtension extends State<Frontpage> {
               ),
               Expanded(
                 child: ColoredBox(
-                  color: const Color.fromARGB(
-                    255,
-                    235,
-                    227,
-                    160,
-                  ).withOpacity(0.4),
-                  child: FutureBuilder<List<Note>>(
+                    color: const Color(0xFFF0F4EE),
+                    child: FutureBuilder<List<Note>>(
                     future: notesFuture,
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
