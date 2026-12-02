@@ -1,7 +1,11 @@
+// this should be the main version of the frontpage os far
+// this is the A version of the frontpage
+//
+
 import 'package:amblr/objects/note.dart';
 import 'package:amblr/objects/storagehandler.dart';
 import 'package:flutter/material.dart';
-import 'package:amblr/pages/listNote.dart';
+
 import 'walkingpage.dart';
 
 class Frontpage extends StatefulWidget {
@@ -31,125 +35,106 @@ class FrontClassExtension extends State<Frontpage> {
             const Text(
               'Amblr',
               style: TextStyle(
-                fontSize: 24,
-                color: Colors.white,
+                fontSize: 50,
+                fontWeight: FontWeight.bold,
+                color: Color.fromARGB(255, 255, 255, 255),
               ),
             ),
             const SizedBox(height: 24),
+            // button to start a new brainstorming session under the title
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                fixedSize: const Size(300, 60),
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.green,
+                minimumSize: const Size(280, 60),
+                shape: const StadiumBorder(),
+                backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+                foregroundColor: const Color.fromARGB(255, 48, 74, 1),
               ),
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const Walkingpage(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const Walkingpage()),
                 );
               },
-              child: const Text('Start Walking Brainstorming'),
+              child: const Text(
+                'Start Walking Brainstorming',
+                style: TextStyle(
+                  fontSize: 22,
+                  color: Color.fromARGB(255, 82, 126, 2),
+                ),
+              ),
             ),
             const SizedBox(height: 40),
             Expanded(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                 decoration: const BoxDecoration(
-                  color: Color.fromRGBO(242, 206, 206, 0.6),
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(28),
-                  ),
+                  color: Color.fromARGB(190, 242, 229, 190),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Recent Brainstorms',
-                      style: TextStyle(
-                        fontSize: 20,
-                        color: Color.fromARGB(255, 48, 74, 1),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: ColoredBox(
-                        color: Color.fromRGBO(235, 227, 160, 0.4),
-                        child: FutureBuilder<List<Note>>(
-                          future: notesFuture,
-                          builder: (context, snapshot) {
-                            if (snapshot.hasError) {
-                              return const Center(
-                                child: Text('Could not load notes.'),
-                              );
-                            }
-                            if (!snapshot.hasData) {
-                              return const Center(
-                                child: CircularProgressIndicator(),
-                              );
-                            }
-
-                            final notes = snapshot.data!;
-                            return ListView(
-                              children: [
-                                Card(
-                                  child: ListTile(
-                                    leading: const Icon(Icons.school_outlined),
-                                    title: const Text('Recent brainstorms'),
-                                    subtitle: Text(
-                                      notes.isEmpty
-                                          ? 'No saved walking notes yet'
-                                          : 'View your ${notes.length} saved walking notes',
-                                    ),
-                                    trailing: const Icon(Icons.chevron_right),
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => NotesList(),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                const Card(
-                                  child: ListTile(
-                                    leading: Icon(Icons.history),
-                                    title: Text('History'),
-                                    subtitle: Text('Amblr Amblr Amblr'),
-                                    trailing: Icon(Icons.chevron_right),
-                                  ),
-                                ),
-                                const Card(
-                                  child: ListTile(
-                                    leading: Icon(Icons.person),
-                                    title: Text('Profile'),
-                                    subtitle: Text('Amblr Amblr Amblr'),
-                                    trailing: Icon(Icons.chevron_right),
-                                  ),
-                                ),
-                                const Card(
-                                  child: ListTile(
-                                    leading: Icon(Icons.help_outline),
-                                    title: Text('Help'),
-                                    subtitle: Text('Amblr Amblr Amblr'),
-                                    trailing: Icon(Icons.chevron_right),
-                                  ),
-                                ),
-                                const Card(
-                                  child: ListTile(
-                                    leading: Icon(Icons.settings),
-                                    title: Text('Settings'),
-                                    subtitle: Text('Amblr Amblr Amblr'),
-                                    trailing: Icon(Icons.chevron_right),
-                                  ),
-                                ),
-                              ],
-                            );
+                    Row(
+                      children: [
+                        const Expanded(
+                          child: Center(
+                            child: Text(
+                              'Recent Brainstorms',
+                              style: TextStyle(
+                                fontSize: 20,
+                                color: Color.fromARGB(255, 48, 74, 1),
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.refresh),
+                          onPressed: () {
+                            setState(() {
+                              notesFuture = storage.getNotes();
+                            });
                           },
                         ),
+                      ],
+                    ),
+                    Expanded(
+                      child: FutureBuilder<List<Note>>(
+                        // this is the future that will be used to get the list of notes from the storage handler
+                        future: notesFuture,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasError) {
+                            // if there is any kind of error, display a message to the user
+                            return const Text('Could not load notes.');
+                          }
+
+                          final notes = snapshot.data ?? <Note>[];
+                          // it checks and
+                          // if the list of notes is empty, display a message to the user
+
+                          if (notes.isEmpty) {
+                            return const Text(
+                              'Nothing saved yet. Start a brainstorming session to save your ideas.',
+                            );
+                          }
+
+                          return ListView.builder(
+                            padding: const EdgeInsets.only(top: 8, bottom: 16),
+                            itemCount: notes.length,
+                            itemBuilder: (context, index) {
+                              return Card(
+                                color: const Color.fromARGB(255, 255, 252, 246),
+                                child: ListTile(
+                                  title: Text(
+                                    notes[index].title ?? 'Untitled brainstorm',
+                                    // if there is no title in the note, display "Untitled brainstorm"
+                                    // otherwise, display the title of the note
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
                       ),
                     ),
                   ],
