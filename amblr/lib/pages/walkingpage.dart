@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:amblr/timerCountdownScreen.dart';
 // import 'dart:nativewrappers/_internal/vm/lib/ffi_allocation_patch.dart';
 import 'package:amblr/objects/speechhandler.dart';
@@ -55,8 +56,7 @@ class _WalkingpageState extends State<Walkingpage> {
     });
   }
 
-  void onSpeechRecognized()
-  {
+  void onSpeechRecognized() {
     setState(() {
       spokenWords.write(sr.getLastPartialText());
     });
@@ -113,66 +113,70 @@ class _WalkingpageState extends State<Walkingpage> {
       // Expanded gives more space to the map while keeping
       // the timer visible at the bottom of the walking page.
 
-body: Column(
-  children: [
-    // Map and countdown share the same area.
-    Expanded(
-      flex: 2,
-      child: Stack(
+      body: Column(
         children: [
-          const Positioned.fill(
-            child: WalkingMap(),
+          // Map and countdown share the same area.
+          Expanded(
+            flex: 2,
+            child: Stack(
+              children: [
+                const Positioned.fill(child: WalkingMap()),
+
+                // Compact timer floating over the map.
+                const Positioned(
+                  top: 12,
+                  right: 12,
+                  child: TimerCountDownScreen(),
+                ),
+              ],
+            ),
           ),
 
-          // Compact timer floating over the map.
-          const Positioned(
-            top: 12,
-            right: 12,
-            child: TimerCountDownScreen(),
+          // Brainstorm editor area.
+          Expanded(
+            flex: 3,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Your Brainstorm',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey),
+                      ),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          spokenWords.isEmpty
+                              ? 'Your spoken ideas will appear here as you walk...'
+                              : spokenWords.toString(),
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.5,
+                            color: spokenWords.isEmpty
+                                ? Colors.grey
+                                : Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
-    ),
-
-    // Brainstorm editor area.
-    Expanded(
-      flex: 3,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Your Brainstorm',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            Expanded(
-              child: TextField(
-                maxLines: null,
-                expands: true,
-                textAlignVertical: TextAlignVertical.top,
-                decoration: InputDecoration(
-                  hintText: 'Write your ideas here...',
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  ],
-    ),
-
     );
   }
 }
