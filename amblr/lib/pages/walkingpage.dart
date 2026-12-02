@@ -10,6 +10,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:amblr/objects/accelerationcheck.dart';
 import 'package:amblr/objects/note.dart';
 import 'package:amblr/widgets/pausedisplay.dart';
+import 'package:amblr/pages/walkingmap.dart';
 
 class Walkingpage extends StatefulWidget {
   const Walkingpage({super.key});
@@ -111,7 +112,23 @@ class _WalkingpageState extends State<Walkingpage> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
         ),
       ),
-      body: const TimerCountDownScreen(),
+      // it displays the walking map above the countdown timer.
+      // Expanded gives more space to the map while keeping
+      // the timer visible at the bottom of the walking page.
+    body: const Column(
+    children: [
+      //it displays the map in the upper half of the screen.
+    Expanded(
+      //// changed flex to 1 to give the countdown more room so its buttons are visible.
+      flex: 1,
+      child: WalkingMap(),
+    ),
+    Expanded(
+      flex: 1,
+      child: TimerCountDownScreen(),
+    ),
+  ],
+),
     );
   }
 }
