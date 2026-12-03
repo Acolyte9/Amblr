@@ -152,31 +152,82 @@ class FrontClassExtension extends State<Frontpage> {
                                 );
                               }
 
-                              return ListView.builder(
-                                padding: const EdgeInsets.only(
-                                  top: 8,
-                                  bottom: 16,
-                                ),
-                                itemCount: notes.length,
-                                itemBuilder: (context, index) {
-                                  return Card(
-                                    color: const Color.fromARGB(
-                                      255,
-                                      255,
-                                      252,
-                                      246,
+                              // this will display this most 3 recent notes in the front page
+                              // we pick 3 to avoid having a lot of notes in the front page
+                              final recentNotes = notes.take(3).toList();
+
+                              return Column(
+                                children: [
+                                  Expanded(
+                                    child: ListView.builder(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      itemCount: recentNotes.length,
+                                      itemBuilder: (context, index) {
+                                        final note = recentNotes[index];
+
+                                        return Card(
+                                          color: const Color.fromARGB(
+                                            255,
+                                            255,
+                                            252,
+                                            246,
+                                          ),
+                                          child: ListTile(
+                                            title: Text(
+                                              note.title ??
+                                                  'Untitled brainstorm',
+                                              textAlign: TextAlign.center,
+                                              // if there is no title in the note, display "Untitled brainstorm"
+                                              // otherwise, display the title of the note
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                    child: ListTile(
-                                      title: Text(
-                                        notes[index].title ??
-                                            'Untitled brainstorm',
-                                        // if there is no title in the note, display "Untitled brainstorm"
-                                        // otherwise, display the title of the note
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  );
-                                },
+                                  ),
+                                  // opens the full list in a kind of  panel at the bottom of the screen, when the user has more than 3
+                                  TextButton(
+                                    onPressed: () {
+                                      showModalBottomSheet(
+                                        context: context,
+                                        builder: (sheetContext) {
+                                          return Column(
+                                            children: [
+                                              const Padding(
+                                                padding: EdgeInsets.all(16),
+                                                child: Text(
+                                                  'Click here to view all brainstorms',
+                                                  style: TextStyle(
+                                                    fontSize: 22,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ),
+                                              Expanded(
+                                                child: ListView.builder(
+                                                  itemCount: notes.length,
+                                                  itemBuilder: (context, index) {
+                                                    final note = notes[index];
+
+                                                    return ListTile(
+                                                      leading: const Icon(
+                                                        Icons.list_alt_outlined,
+                                                      ),
+                                                      title: Text(
+                                                        note.title ?? 'Untitled brainstorm',
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                    child: const Text('All Yours Brainstorms'),
+                                  ),
+                                ],
                               );
                             },
                           ),
