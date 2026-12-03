@@ -5,7 +5,15 @@ import 'pages/frontpage_b.dart';
 
 // we can change to true for running the B version of the frontpage, for A/B testing
 // or we can change to false for running the A version of the frontpage, which should be the original one
-const useVersionB = true;
+const useVersionB = false;
+
+//feedback from the A/B testing
+//comments for future improvements:
+
+// make a drawer for the app
+// make an glassy widget for the frontpage widget
+// people like better the button in the top, maybe add everyhting together
+// sorting the notes by date, and maybe add a search bar for the notes kind of tags
 
 void main() {
   runApp(const MyApp());
