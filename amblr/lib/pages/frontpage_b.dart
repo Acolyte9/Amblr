@@ -21,6 +21,47 @@ class FrontpageBState extends State<FrontpageB> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: const Color.fromARGB(170, 32, 48, 20),
+        elevation: 0,
+        actions: [
+          TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: const Color.fromARGB(255, 255, 255, 255),
+            ),
+            icon: const Icon(Icons.info_outline, size: 18),
+            label: const Text('About'),
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (dialogContext) {
+                  return AlertDialog(
+                    title: const Text(
+                      'What is Amblr?',
+                      textAlign: TextAlign.center,
+                    ),
+                    content: const Text(
+                      'Amblr helps you capture ideas while you walk.\n\n'
+                      'Built by Hendrix College computer science students '
+                      'for the Hendrix College Writing Center.',
+                    ),
+                    actionsAlignment: MainAxisAlignment.center,
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(dialogContext);
+                        },
+                        child: const Text('Close'),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
@@ -50,10 +91,11 @@ class FrontpageBState extends State<FrontpageB> {
             Expanded(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                padding: const EdgeInsets.all(16),
                 decoration: const BoxDecoration(
                   color: Color.fromARGB(190, 242, 229, 190),
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                  borderRadius: BorderRadius.all(Radius.circular(28)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,13 +106,13 @@ class FrontpageBState extends State<FrontpageB> {
                           child: Text(
                             'Recent Brainstorms',
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
                               color: Color.fromARGB(255, 48, 74, 1),
                             ),
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Refresh brainstorms',
                           icon: const Icon(Icons.refresh),
                           onPressed: () {
                             setState(() {
@@ -84,20 +126,43 @@ class FrontpageBState extends State<FrontpageB> {
                       child: FutureBuilder<List<Note>>(
                         future: notesFuture,
                         builder: (context, snapshot) {
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          }
-
                           if (snapshot.hasError) {
                             return const Text('Could not load notes.');
                           }
 
                           final notes = snapshot.data ?? <Note>[];
+
                           if (notes.isEmpty) {
-                            return const Text('No saved brainstorms yet.');
+                            return const Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.list_alt_outlined,
+                                    size: 44,
+                                    color: Color.fromARGB(255, 48, 74, 1),
+                                  ),
+                                  SizedBox(height: 12),
+                                  Text(
+                                    'No Brainstorms Yet',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color.fromARGB(255, 48, 74, 1),
+                                    ),
+                                  ),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Your ideas will appear here.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Color.fromARGB(255, 48, 74, 1),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
                           }
 
                           return ListView.builder(
@@ -123,10 +188,7 @@ class FrontpageBState extends State<FrontpageB> {
             ),
             // in the B version, the Scaffold has the button at the bottom of the front page, instead of below the title
             Padding(
-              padding: EdgeInsets.only(
-                top: 12,
-                bottom: 12 + MediaQuery.of(context).padding.bottom,
-              ),
+              padding: const EdgeInsets.all(12),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   minimumSize: const Size(280, 60),
