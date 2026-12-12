@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:amblr/pages/walkingpage_a.dart';
 import 'package:amblr/timerCountdownScreen.dart';
 // import 'dart:nativewrappers/_internal/vm/lib/ffi_allocation_patch.dart';
 import 'package:amblr/objects/speechhandler.dart';
@@ -100,13 +101,18 @@ class _WalkingpageState extends State<Walkingpage> {
 
   @override
   Widget build(BuildContext context) {
+    bool useVersionB = true;
+
+    if (useVersionB == false) {
+      return const WalkingPageA();
+    }
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.green[900],
         centerTitle: true,
         title: const Text(
-          'New Brainstorming',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
+          'New Brainstorminbbg',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30, color: Colors.white),
         ),
       ),
       // it displays the walking map above the countdown timer.
@@ -125,7 +131,7 @@ class _WalkingpageState extends State<Walkingpage> {
                 // Compact timer floating over the map.
                 const Positioned(
                   top: 12,
-                  right: 12,
+                  left: 12,
                   child: TimerCountDownScreen(),
                 ),
               ],
@@ -180,3 +186,8 @@ class _WalkingpageState extends State<Walkingpage> {
     );
   }
 }
+//most people preferred 2nd version
+// be able to edit the timer instead of the dropdown.
+//maybe be able to scroll minutes and select like the default clock app in device
+// add line below the countdown timer
+//fix the layout and color (goadrich)
