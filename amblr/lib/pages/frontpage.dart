@@ -113,6 +113,9 @@ class FrontClassExtension extends State<Frontpage> {
                                 return const Text('Could not load notes.');
                               }
 
+                              if (!snapshot.hasData) {
+                                return const Center(child: CircularProgressIndicator());
+                                }
                               final notes = snapshot.data ?? <Note>[];
                               // it checks and
                               // if the list of notes is empty, display a message to the user
