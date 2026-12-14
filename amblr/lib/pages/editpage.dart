@@ -2,16 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:amblr/objects/note.dart';
 import 'package:amblr/objects/storagehandler.dart';
 
+typedef AmblrEditedCallback = Function(int id);
+
 class DocumentEditorScreen extends StatefulWidget {
   // final String documentId;
-  final Note document;
+  Note document;
   final StorageHandler storage = StorageHandler();
+  final AmblrEditedCallback onReturn;
+  
 
   DocumentEditorScreen({
     super.key,
     // required this.documentId,
     required this.document,
     // required this.storage,
+    required this.onReturn,
   });
 
   @override
@@ -31,10 +36,14 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
   void initState() {
     super.initState();
     titleController.text = (widget.document.title).toString();
+    textController.text = (widget.document.body).toString();
   }
 
   @override
   void dispose() {
+    // setState(() {
+    //   widget.onReturn(widget.document.id);
+    // });
     textController.dispose();
     super.dispose();
   }
@@ -49,24 +58,21 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
         : titleController.text.trim();
     titleController.text = title;
 
+    Note newnote = Note(
+      body: textController.text, 
+      id: widget.document.id, 
+      title: title, 
+      created: widget.document.created,
+      modified: DateTime.now(),
+    );
+
     try {
-      await widget.storage.update(
-        // widget.documentId,
-        Note(
-          body: textController.text, 
-          id: widget.document.id, 
-          title: title, 
-          created: widget.document.created,
-          modified: DateTime.now(),
-          )
-        
-        // widget.document.title = title,
-        // content: textController.text,
-      );
+      await widget.storage.update(newnote);
 
       if (!mounted) return;
 
       titleController.text = title;
+      widget.document = newnote;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Document saved!')),
@@ -81,6 +87,7 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
       if (mounted) {
         setState(() {
           isSaving = false;
+          widget.onReturn(widget.document.id);
         });
       }
     }
@@ -101,7 +108,7 @@ class _DocumentEditorScreenState extends State<DocumentEditorScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: isSaving ? null : saveDocument,
+            onPressed: (isSaving ? null : saveDocument),
             icon: const Icon(Icons.save),
             tooltip: 'Save document',
           ),

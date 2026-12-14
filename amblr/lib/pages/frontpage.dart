@@ -4,6 +4,7 @@
 
 import 'package:amblr/objects/note.dart';
 import 'package:amblr/objects/storagehandler.dart';
+import 'package:amblr/pages/editpage.dart';
 import 'package:flutter/material.dart';
 
 import 'walkingpage.dart';
@@ -18,6 +19,12 @@ class Frontpage extends StatefulWidget {
 class FrontClassExtension extends State<Frontpage> {
   final storage = StorageHandler();
   late Future<List<Note>> notesFuture = storage.getNotes();
+
+  void _keeptrackofdocumentchanges(int id) {
+    setState(() {
+      notesFuture = storage.getNotes();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +118,7 @@ class FrontClassExtension extends State<Frontpage> {
                               if (snapshot.hasError) {
                                 // if there is any kind of error, display a message to the user
                                 return const Text('Could not load notes.');
+                                // return Text(snapshot.error as String);
                               }
 
                               if (!snapshot.hasData) {
@@ -183,6 +191,20 @@ class FrontClassExtension extends State<Frontpage> {
                                               // if there is no title in the note, display "Untitled brainstorm"
                                               // otherwise, display the title of the note
                                             ),
+                                            onTap: () {
+                                              Navigator.push<void>(
+                                                context,
+                                                MaterialPageRoute<void>(
+                                                  builder: (context) {
+                                                    return DocumentEditorScreen(
+                                                      document: note, 
+                                                      onReturn: _keeptrackofdocumentchanges,
+                                                      );
+                                                    // _keeptrackofdocumentchanges();
+                                                  },
+                                                ),
+                                              );
+                                            },
                                           ),
                                         );
                                       },
@@ -219,6 +241,20 @@ class FrontClassExtension extends State<Frontpage> {
                                                       title: Text(
                                                         note.title ?? 'Untitled brainstorm',
                                                       ),
+                                                      onTap: () {
+                                                        Navigator.push<void>(
+                                                          context,
+                                                          MaterialPageRoute<void>(
+                                                            builder: (context) {
+                                                              return DocumentEditorScreen(
+                                                                document: note, 
+                                                                onReturn: _keeptrackofdocumentchanges,
+                                                                );
+                                                              // _keeptrackofdocumentchanges();
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
                                                     );
                                                   },
                                                 ),
@@ -228,7 +264,7 @@ class FrontClassExtension extends State<Frontpage> {
                                         },
                                       );
                                     },
-                                    child: const Text('All Yours Brainstorms'),
+                                    child: const Text('All Your Brainstorms'),
                                   ),
                                 ],
                               );
