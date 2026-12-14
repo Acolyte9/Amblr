@@ -15,7 +15,7 @@ class SpeechRecognition {
   String _errorMessage = '';
   bool _isListening = false;
 
-  String _selectedLocale = 'en-IN';
+  final String _selectedLocale = 'en-IN';
 
   SpeechRecognition() {
     updateCallbackList = List.empty(growable: true);
@@ -24,8 +24,7 @@ class SpeechRecognition {
       final data = eventMap['data'];
 
       if (event == 'partialResult') {
-        //it will stores the partial as preview and the final in the note
-        _partialText += data;
+        _partialText = data?.toString() ?? '';
       } else if (event == 'result') {
         _partialText = '';
         _recognizedText = data?.toString() ?? '';
