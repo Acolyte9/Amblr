@@ -61,9 +61,15 @@ class SpeechRecognition {
     return _isListening;
   }
 
-  void startListening() {
-    _speechHandler.startListening(localeId: _selectedLocale);
-    _isListening = true;
+  Future<void> startListening() async {
+    try {
+      await _speechHandler.startListening(localeId: _selectedLocale);
+      _isListening = true;
+    } catch (e) {
+      _isListening = false;
+      _errorMessage = e.toString();
+      onTextGet();
+    }
   }
 
   void pauseListening() {
