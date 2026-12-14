@@ -18,7 +18,7 @@ class Walkingpage extends StatefulWidget {
 }
 
 class _WalkingpageState extends State<Walkingpage> {
-  StringBuffer spokenWords = StringBuffer();
+  final TextEditingController brainstormController = TextEditingController();
   String partialWords = '';
   String speechError = '';
   bool timerRunning = false;
@@ -29,7 +29,6 @@ class _WalkingpageState extends State<Walkingpage> {
   List<AccelerometerEvent> _accelerometerValues = [];
   late Timer _timer;
 
-  bool pauseup = false;
   //String _document = '';
 
   // save the route of this page
@@ -92,16 +91,20 @@ class _WalkingpageState extends State<Walkingpage> {
     final partialText = sr.getLastPartialText();
     final error = sr.getLastError();
 
+    if (!recordingRequested) return;
+
     setState(() {
       if (error.isNotEmpty) {
         speechError = error;
       }
 
       if (finalText.isNotEmpty) {
-        if (spokenWords.isNotEmpty) {
-          spokenWords.write(' ');
-        }
-        spokenWords.write(finalText);
+        final currentText = brainstormController.text.trimRight();
+
+        brainstormController.text = currentText.isEmpty
+            ? finalText
+            : '$currentText $finalText';
+
         partialWords = '';
       } else {
         partialWords = partialText;
@@ -123,6 +126,8 @@ class _WalkingpageState extends State<Walkingpage> {
   void dispose() {
     _timer.cancel();
     _accelerometerSubscription.cancel();
+    sr.discarting();
+    brainstormController.dispose();
     super.dispose();
   }
 
@@ -199,20 +204,37 @@ class _WalkingpageState extends State<Walkingpage> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey),
                       ),
-                      child: SingleChildScrollView(
-                        child: Text(
-                          spokenWords.isEmpty && partialWords.isEmpty
-                              ? 'Your spoken ideas will appear here as you walk...'
-                              : '${spokenWords.toString()} $partialWords'
-                                    .trim(),
-                          style: TextStyle(
-                            fontSize: 16,
-                            height: 1.5,
-                            color: spokenWords.isEmpty && partialWords.isEmpty
-                                ? Colors.grey
-                                : Colors.black87,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: brainstormController,
+                              readOnly: recordingRequested,
+                              maxLines: null,
+                              expands: true,
+                              textAlignVertical: TextAlignVertical.top,
+                              decoration: InputDecoration(
+                                hintText: 'Your spoken ideas will appear here as you walk...',
+                                border: InputBorder.none,
+                              ),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.5,
+                                color: Colors.black87,
+                              ),
+                            ),
                           ),
-                        ),
+                          if (recordingRequested && partialWords.isNotEmpty)
+                            Text(
+                              partialWords,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
