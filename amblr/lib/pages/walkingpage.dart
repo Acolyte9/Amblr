@@ -22,6 +22,7 @@ class Walkingpage extends StatefulWidget {
 
 class _WalkingpageState extends State<Walkingpage> {
   StringBuffer spokenWords = StringBuffer();
+  String partialWords = '';
   final SpeechRecognition sr = SpeechRecognition();
   final Accelcheck accelcheck = Accelcheck();
 
@@ -61,8 +62,21 @@ class _WalkingpageState extends State<Walkingpage> {
   }
 
   void onSpeechRecognized() {
+    if (!mounted) return;
+
+    final finalText = sr.getLastRecognizedText();
+    final partialText = sr.getLastPartialText();
+
     setState(() {
-      spokenWords.write(sr.getLastPartialText());
+      if (finalText.isNotEmpty) {
+        if (spokenWords.isNotEmpty) {
+          spokenWords.write(' ');
+        }
+        spokenWords.write(finalText);
+        partialWords = '';
+      } else {
+        partialWords = partialText;
+      }
     });
   }
 
@@ -115,7 +129,11 @@ class _WalkingpageState extends State<Walkingpage> {
         centerTitle: true,
         title: const Text(
           'New Brainstorminbbg',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30, color: Colors.white),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 30,
+            color: Colors.white,
+          ),
         ),
       ),
       // it displays the walking map above the countdown timer.
@@ -166,13 +184,14 @@ class _WalkingpageState extends State<Walkingpage> {
                       ),
                       child: SingleChildScrollView(
                         child: Text(
-                          spokenWords.isEmpty
+                          spokenWords.isEmpty && partialWords.isEmpty
                               ? 'Your spoken ideas will appear here as you walk...'
-                              : spokenWords.toString(),
+                              : '${spokenWords.toString()} ${partialWords}'
+                                    .trim(),
                           style: TextStyle(
                             fontSize: 16,
                             height: 1.5,
-                            color: spokenWords.isEmpty
+                            color: spokenWords.isEmpty && partialWords.isEmpty
                                 ? Colors.grey
                                 : Colors.black87,
                           ),
