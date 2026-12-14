@@ -99,6 +99,7 @@ class _WalkingpageState extends State<Walkingpage> {
           ),
         ).whenComplete(() {
           pauseup = false;
+          accelcheck.reset();
         });
       }
     } else {
@@ -128,7 +129,7 @@ class _WalkingpageState extends State<Walkingpage> {
         backgroundColor: Colors.green[900],
         centerTitle: true,
         title: const Text(
-          'New Brainstorminbbg',
+          'New Brainstorming',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 30,

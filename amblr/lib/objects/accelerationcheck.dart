@@ -37,6 +37,10 @@ class Accelcheck {
       stillnessStreak = 0;
     }
   }
+
+  void reset() {
+    stillnessStreak = 0;
+  }
   
 //   @override
 //   void initState() {
