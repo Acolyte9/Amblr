@@ -4,6 +4,7 @@
 
 import 'package:amblr/objects/note.dart';
 import 'package:amblr/objects/storagehandler.dart';
+import 'package:amblr/pages/editpage.dart';
 import 'package:flutter/material.dart';
 
 import 'walkingpage.dart';
@@ -19,24 +20,19 @@ class FrontClassExtension extends State<Frontpage> {
   final storage = StorageHandler();
   late Future<List<Note>> notesFuture = storage.getNotes();
 
+  void _keeptrackofdocumentchanges(int id) {
+    setState(() {
+      notesFuture = storage.getNotes();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: Colors.green,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            textStyle: const TextStyle(fontSize: 18),
-          ),
-        ),
-      ),
-      home: Scaffold(
-        backgroundColor: const Color(0xFFF8F8F2),
-        appBar: AppBar(
-          flexibleSpace: Image.asset(
-            'assets/FirstPicExample.jpg',
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/FirstPicExample.jpg'),
             fit: BoxFit.cover,
           ),
         ),
@@ -55,73 +51,52 @@ class FrontClassExtension extends State<Frontpage> {
                     color: Color.fromARGB(255, 255, 255, 255),
                   ),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Amblr',
-                       style: TextStyle(
-                        fontSize: 64,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -2,
-                        shadows: [
-                          Shadow(
-                          color: Colors.black54,
-                          blurRadius: 12,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                     ),
+                const SizedBox(height: 24),
+                // button to start a new brainstorming session under the title
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(280, 60),
+                    shape: const StadiumBorder(),
+                    backgroundColor: const Color.fromARGB(255, 255, 255, 255),
+                    foregroundColor: const Color.fromARGB(255, 48, 74, 1),
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const Walkingpage()),
+                    );
+                  },
+                  child: const Text(
+                    'Start Walking Brainstorming',
+                    style: TextStyle(
+                      fontSize: 22,
+                      color: Color.fromARGB(255, 82, 126, 2),
                     ),
-                    // Short description of what the app helps users do.
-                    const Text(
-                    'Brainstorm while Walking',
-                     style: TextStyle(
-                     fontSize: 20,
-                     fontWeight: FontWeight.w500,
-                     color: Colors.white,
-                     letterSpacing: 1,
-                     shadows: [
-                      Shadow(
-                      color: Colors.black54,
-                      blurRadius: 8,
-                        ),
-                       ],
-                      ),
+                  ),
+                ),
+                const SizedBox(height: 40),
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    decoration: const BoxDecoration(
+                      color: Color.fromARGB(189, 231, 221, 190),
+                      borderRadius: BorderRadius.all(Radius.circular(28)),
                     ),
-                    const SizedBox(height: 30),
-                    Center(
-                      child: Builder(
-                        builder: (context) => SizedBox(
-                        height: 70,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF245C46),
-                          foregroundColor: Colors.white,
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          ),
-                       ),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const Walkingpage(),
-                              ),
-                            );
-                          },
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Start Walking Brainstorming',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 23,
-                                  fontWeight: FontWeight.bold,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Expanded(
+                              child: Center(
+                                child: Text(
+                                  'Recent Brainstorms',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    color: Color.fromARGB(255, 48, 74, 1),
+                                  ),
                                 ),
                               ),
                             ),
@@ -143,8 +118,12 @@ class FrontClassExtension extends State<Frontpage> {
                               if (snapshot.hasError) {
                                 // if there is any kind of error, display a message to the user
                                 return const Text('Could not load notes.');
+                                // return Text(snapshot.error as String);
                               }
 
+                              if (!snapshot.hasData) {
+                                return const Center(child: CircularProgressIndicator());
+                                }
                               final notes = snapshot.data ?? <Note>[];
                               // it checks and
                               // if the list of notes is empty, display a message to the user
@@ -212,6 +191,20 @@ class FrontClassExtension extends State<Frontpage> {
                                               // if there is no title in the note, display "Untitled brainstorm"
                                               // otherwise, display the title of the note
                                             ),
+                                            onTap: () {
+                                              Navigator.push<void>(
+                                                context,
+                                                MaterialPageRoute<void>(
+                                                  builder: (context) {
+                                                    return DocumentEditorScreen(
+                                                      document: note, 
+                                                      onReturn: _keeptrackofdocumentchanges,
+                                                      );
+                                                    // _keeptrackofdocumentchanges();
+                                                  },
+                                                ),
+                                              );
+                                            },
                                           ),
                                         );
                                       },
@@ -248,6 +241,20 @@ class FrontClassExtension extends State<Frontpage> {
                                                       title: Text(
                                                         note.title ?? 'Untitled brainstorm',
                                                       ),
+                                                      onTap: () {
+                                                        Navigator.push<void>(
+                                                          context,
+                                                          MaterialPageRoute<void>(
+                                                            builder: (context) {
+                                                              return DocumentEditorScreen(
+                                                                document: note, 
+                                                                onReturn: _keeptrackofdocumentchanges,
+                                                                );
+                                                              // _keeptrackofdocumentchanges();
+                                                            },
+                                                          ),
+                                                        );
+                                                      },
                                                     );
                                                   },
                                                 ),
@@ -257,7 +264,7 @@ class FrontClassExtension extends State<Frontpage> {
                                         },
                                       );
                                     },
-                                    child: const Text('All Yours Brainstorms'),
+                                    child: const Text('All Your Brainstorms'),
                                   ),
                                 ],
                               );
@@ -268,29 +275,8 @@ class FrontClassExtension extends State<Frontpage> {
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: ColoredBox(
-                    color: const Color(0xFFF0F4EE),
-                    child: FutureBuilder<List<Note>>(
-                    future: notesFuture,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return const Center(
-                          child: Text('Could not load notes.'),
-                        );
-                      }
-
-                      if (!snapshot.hasData) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-
-                      final notes = snapshot.data!;
-                      if (notes.isEmpty) {
-                        return const Center(
-                          child: Text('No saved brainstorms yet.'),
-                        );
-                      }
+              ],
+            ),
 
             // this places the About button right in the top-right corner
             SafeArea(
@@ -316,7 +302,9 @@ class FrontClassExtension extends State<Frontpage> {
                               textAlign: TextAlign.center,
                             ),
                             content: const Text(
-                              'Amblr helps you capture ideas while you walk',
+                              'Amblr helps you capture ideas while you walk.\n\n'
+                              'Built by Hendrix College computer science students\n'
+                              'for the Hendrix College Writing Center.',
                               textAlign: TextAlign.center,
                             ),
                             actionsAlignment: MainAxisAlignment.center,

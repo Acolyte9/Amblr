@@ -54,22 +54,45 @@ class StorageHandler {
     var db = await DB;
     final List<Map<String, Object?>> notes = await db.query('notes');
     return [
-      for (final {
-            'id': id as int,
-            'title': title as String,
-            'body': body as String,
-            'created': created as String,
-            'modified': modified as String,
-          }
-          in notes)
+      // for (final {
+      //       'id': id as int,
+      //       'title': title as String,
+      //       'body': body as String,
+      //       'created': created as String,
+      //       'modified': modified as String,
+      //     }
+      //     in notes)
+      //   Note(
+      //     id: id,
+      //     title: title,
+      //     body: body,
+      //     created: DateTime.parse(created),
+      //     modified: DateTime.parse(modified),
+      //   ),
+          for ( final note in notes)
         Note(
-          id: id,
-          title: title,
-          body: body,
-          created: DateTime.parse(created),
-          modified: DateTime.parse(modified),
+          id: note['id'] as int,
+          title: note['title'] as String,
+          body: note['body'] as String,
+          created: note['created'] != null ? DateTime.tryParse(note['created'] as String) : null,
+          // created: note['created'] as DateTime,
+          modified: note['modified'] != null ? DateTime.tryParse(note['modified'] as String) : null,
+          // modified: note['modified'] as DateTime,
         ),
     ];
+  }
+  Future<Note> getNote(int id) async {
+    var db = await DB;
+    final Map<String, Object?> note = (await db.query('notes', where: 'id = ?', whereArgs: [id]))[0];
+    return Note(
+            id: (note['id'] as int),
+            title: note['title'] as String,
+            body: note['body'] as String,
+            created: note['created'] != null ? DateTime.parse(note['created'] as String) : null,
+            // created: note['created'] as DateTime,
+            modified: note['modified'] != null ? DateTime.parse(note['modified'] as String) : null,
+            // modified: note['modified'] as DateTime,
+            );
   }
 
   ///Updates an existing Note object inside the database

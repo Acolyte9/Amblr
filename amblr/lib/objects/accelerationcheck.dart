@@ -8,7 +8,7 @@ import 'dart:math' as math;
 
 class Accelcheck {
   // const AccelCheck({super.key});
-  Accelcheck({this.fallowThreshold = 20, this.timeThreshold = 1000});
+  Accelcheck({this.fallowThreshold = 10, this.timeThreshold = 1000});
   int fallowThreshold;
   int timeThreshold;
   int stillnessStreak = 0;
@@ -36,6 +36,10 @@ class Accelcheck {
     else {
       stillnessStreak = 0;
     }
+  }
+
+  void reset() {
+    stillnessStreak = 0;
   }
   
 //   @override
