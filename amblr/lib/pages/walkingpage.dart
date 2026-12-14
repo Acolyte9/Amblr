@@ -4,13 +4,10 @@ import 'package:amblr/pages/walkingpage_a.dart';
 import 'package:amblr/timerCountdownScreen.dart';
 // import 'dart:nativewrappers/_internal/vm/lib/ffi_allocation_patch.dart';
 import 'package:amblr/objects/speechhandler.dart';
-import 'package:amblr/pages/finishwalkpage.dart';
 import 'package:flutter/material.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import 'package:amblr/objects/accelerationcheck.dart';
-import 'package:amblr/objects/note.dart';
-import 'package:amblr/widgets/pausedisplay.dart';
 import 'package:amblr/pages/walkingmap.dart';
 
 class Walkingpage extends StatefulWidget {
@@ -23,6 +20,9 @@ class Walkingpage extends StatefulWidget {
 class _WalkingpageState extends State<Walkingpage> {
   StringBuffer spokenWords = StringBuffer();
   String partialWords = '';
+  String speechError = '';
+  bool timerRunning = false;
+  bool recordingRequested = false;
   final SpeechRecognition sr = SpeechRecognition();
   final Accelcheck accelcheck = Accelcheck();
 
@@ -31,23 +31,46 @@ class _WalkingpageState extends State<Walkingpage> {
 
   bool pauseup = false;
   //String _document = '';
-  late final AmblrPauseDisplay _pausedisplay;
 
   // save the route of this page
-  MaterialPageRoute<void>? _pauseRoute;
 
   late StreamSubscription<AccelerometerEvent> _accelerometerSubscription;
+  void _updateRecording() {
+    final shouldRecord = timerRunning && !accelcheck.isStill();
+
+    if (shouldRecord == recordingRequested) return;
+
+    recordingRequested = shouldRecord;
+
+    if (shouldRecord) {
+      sr.startListening();
+    } else {
+      sr.pauseListening();
+      if (mounted) {
+        setState(() {
+          partialWords = '';
+          speechError = '';
+        });
+      }
+    }
+  }
+
+  void onTimerRunningChanged(bool running) {
+    if (!mounted) return;
+
+    setState(() {
+      timerRunning = running;
+      speechError = '';
+    });
+
+    _updateRecording();
+  }
 
   @override
   void initState() {
     super.initState();
 
     sr.addSubscriber(onSpeechRecognized);
-    sr.startListening();
-    _pausedisplay = AmblrPauseDisplay(
-      // document: Note(title: '', body: spokenWords.toString()),
-      text: spokenWords.toString(),
-    );
     // TODO: pass the current transcribed document here instead of the empty string.
     // The speech-to-text should pause while the walking page is paused, so this only
     // needs a snapshot of the content recorded so far.
@@ -57,7 +80,7 @@ class _WalkingpageState extends State<Walkingpage> {
     });
     // Subscribe to accelerometer events
 
-    _timer = Timer.periodic(const Duration(milliseconds: 10), (_) {
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       _checkAccel();
     });
   }
@@ -67,8 +90,13 @@ class _WalkingpageState extends State<Walkingpage> {
 
     final finalText = sr.getLastRecognizedText();
     final partialText = sr.getLastPartialText();
+    final error = sr.getLastError();
 
     setState(() {
+      if (error.isNotEmpty) {
+        speechError = error;
+      }
+
       if (finalText.isNotEmpty) {
         if (spokenWords.isNotEmpty) {
           spokenWords.write(' ');
@@ -82,33 +110,13 @@ class _WalkingpageState extends State<Walkingpage> {
   }
 
   void _checkAccel() {
-    if (_accelerometerValues.isEmpty) return;
+    if (_accelerometerValues.isEmpty || !mounted) return;
 
     final event = _accelerometerValues.last;
+
     accelcheck.accelUpdate(event.x, event.y, event.z);
 
-    if (accelcheck.isStill()) {
-      if (!pauseup) {
-        pauseup = true;
-        sr.pauseListening();
-        Navigator.push<void>(
-          context,
-          MaterialPageRoute<void>(
-            builder: (context) {
-              return _pausedisplay;
-            },
-          ),
-        ).whenComplete(() {
-          pauseup = false;
-          accelcheck.reset();
-        });
-      }
-    } else {
-      if (pauseup) {
-        sr.startListening();
-        Navigator.pop(context);
-      }
-    }
+    _updateRecording();
   }
 
   @override
@@ -152,10 +160,12 @@ class _WalkingpageState extends State<Walkingpage> {
                 const Positioned.fill(child: WalkingMap()),
 
                 // Compact timer floating over the map.
-                const Positioned(
+                Positioned(
                   top: 12,
                   left: 12,
-                  child: TimerCountDownScreen(),
+                  child: TimerCountDownScreen(
+                    onRunningChanged: onTimerRunningChanged,
+                  ),
                 ),
               ],
             ),
@@ -169,6 +179,11 @@ class _WalkingpageState extends State<Walkingpage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (recordingRequested && speechError.isNotEmpty)
+                    Text(
+                      'Microphone error: $speechError',
+                      style: const TextStyle(color: Colors.red),
+                    ),
                   const Text(
                     'Your Brainstorm',
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -188,7 +203,8 @@ class _WalkingpageState extends State<Walkingpage> {
                         child: Text(
                           spokenWords.isEmpty && partialWords.isEmpty
                               ? 'Your spoken ideas will appear here as you walk...'
-                              : '${spokenWords.toString()} ${partialWords}'.trim(),
+                              : '${spokenWords.toString()} $partialWords'
+                                    .trim(),
                           style: TextStyle(
                             fontSize: 16,
                             height: 1.5,
