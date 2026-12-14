@@ -32,6 +32,9 @@ class _WalkingpageState extends State<Walkingpage> {
   //String _document = '';
   late final AmblrPauseDisplay _pausedisplay;
 
+  // save the route of this page
+  MaterialPageRoute<void>? _pauseRoute;
+
   late StreamSubscription<AccelerometerEvent> _accelerometerSubscription;
 
   @override

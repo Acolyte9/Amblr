@@ -37,10 +37,17 @@ class _NotesListState extends State<NotesList> {
   late StorageHandler storage;
 
   void _openDeleteDialog(Note note) {
+    final id = note.id;
+    if (id == null) return;
+
     showDialog(
       context: context,
       builder: (_) {
-        return AmblrDeleteCheck(id: note.id??0, storage: storage,);
+        return AmblrDeleteCheck(
+          storage: storage, 
+          id: id, 
+          // note: note
+          );
       },
     );
   }
