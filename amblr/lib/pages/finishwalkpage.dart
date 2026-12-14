@@ -7,7 +7,7 @@ import 'editpage.dart';
 
 import 'package:amblr/pages/walkingpage.dart';
 
-class Finishwalkpage extends StatelessWidget {
+class Finishwalkpage extends StatefulWidget {
   Note document;
   final StorageHandler storage = StorageHandler();
 
@@ -17,8 +17,24 @@ class Finishwalkpage extends StatelessWidget {
     // required this.storage,
   });
 
-  void _keeptrackofdocumentchanges(int id) async {
-    document = await storage.getNote(id);
+    @override
+  State<Finishwalkpage> createState() => _FinishwalkpageState();
+}
+class _FinishwalkpageState extends State<Finishwalkpage> {
+  // Note document;
+  // final StorageHandler storage = StorageHandler();
+
+  // Finishwalkpage({
+  //   super.key,
+  //   required this.document,
+  //   // required this.storage,
+  // });
+
+  Future<void> _keeptrackofdocumentchanges(int id) async {
+    Note documentupdate = await widget.storage.getNote(id); 
+    setState(() {
+      widget.document = documentupdate;
+    });
   }
   // StorageHandler storage = StorageHandler();
   // storage.update(
@@ -85,14 +101,14 @@ class Finishwalkpage extends StatelessWidget {
                     MaterialPageRoute<void>(
                       builder: (context) {
                         return DocumentEditorScreen(
-                          document: document, 
+                          document: widget.document, 
                           onReturn: _keeptrackofdocumentchanges,
                           );
                         // _keeptrackofdocumentchanges();
                       },
                     ),
                   );
-                  _keeptrackofdocumentchanges(document.id);
+                  _keeptrackofdocumentchanges(widget.document.id);
                 },
                 child: const Text('Edit'),
               ),
@@ -106,14 +122,14 @@ class Finishwalkpage extends StatelessWidget {
                 ),
                 child: SingleChildScrollView(
                   child: Text(
-                    (document.body as String).isEmpty
+                    (widget.document.body as String).isEmpty
                         ? 'This brainstorming session appears to have been pleasingly quiet...'
-                        : document.body as String,
+                        : widget.document.body as String,
                         // : document.created as String,
                     style: TextStyle(
                       fontSize: 16,
                       height: 1.5,
-                      color: (document.body as String).isEmpty
+                      color: (widget.document.body as String).isEmpty
                           ? Colors.grey
                           : Colors.black87,
                     ),
