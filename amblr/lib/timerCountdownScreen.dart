@@ -1,113 +1,296 @@
+import 'package:flutter/cupertino.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 class TimerCountDownScreen extends StatefulWidget {
   const TimerCountDownScreen({super.key});
 
   @override
-  State<TimerCountDownScreen> createState() {
-    return _TimerCountDownScreenState();
-  }
+  State<TimerCountDownScreen> createState() => _TimerCountDownScreenState();
 }
 
 class _TimerCountDownScreenState extends State<TimerCountDownScreen> {
+  int selectedDurationSeconds = 300;
   int remainingSeconds = 300;
   bool isRunning = false;
+  bool hasStarted = false;
   Timer? timer;
+
   String formatTime() {
-  int minutes = remainingSeconds ~/ 60;
-  int seconds = remainingSeconds % 60;
+    final minutes = remainingSeconds ~/ 60;
+    final seconds = remainingSeconds % 60;
 
-  return '${minutes.toString().padLeft(2, '0')}:'
-      '${seconds.toString().padLeft(2, '0')}';
-}
-
-
-void startCountdown() {
-  if (isRunning || remainingSeconds == 0) {
-    return;
+    return '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
   }
 
-  setState(() {
-    isRunning = true;
-  });
+  void startCountdown() {
+    if (isRunning || remainingSeconds == 0) return;
 
-  timer = Timer.periodic(
-    const Duration(seconds: 1),
-    (timer) {
-      if (remainingSeconds > 0) {
-        setState(() {
+    timer?.cancel();
+
+    setState(() {
+      isRunning = true;
+      hasStarted = true;
+    });
+
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+
+      setState(() {
+        if (remainingSeconds > 0) {
           remainingSeconds--;
-        });
-      }
+        }
 
-      if (remainingSeconds == 0) {
-        timer.cancel();
-
-        setState(() {
+        if (remainingSeconds == 0) {
           isRunning = false;
-        });
-      }
-    },
-  );
-}
+          timer.cancel();
+        }
+      });
+    });
+  }
 
-void pauseCountdown() {
-  timer?.cancel();
+  void pauseCountdown() {
+    timer?.cancel();
 
-  setState(() {
-    isRunning = false;
-  });
-}
-@override
-void dispose() {
-  timer?.cancel();
-  super.dispose();
-}
+    setState(() {
+      isRunning = false;
+    });
+  }
 
+  void resetCountdown() {
+    timer?.cancel();
 
-@override
-Widget build(BuildContext context) {
-  return Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Text(
-          'Walking Countdown',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
+    setState(() {
+      remainingSeconds = selectedDurationSeconds;
+      isRunning = false;
+      hasStarted = false;
+    });
+  }
+
+  Future<void> showCustomDurationPicker() async {
+    if (isRunning) return;
+
+    Duration chosenDuration = Duration(seconds: remainingSeconds);
+
+    final result = await showModalBottomSheet<Duration>(
+      context: context,
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SizedBox(
+            height: 300,
+            child: Column(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Text(
+                    'Custom Walking Duration',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Expanded(
+                  child: CupertinoTimerPicker(
+                    mode: CupertinoTimerPickerMode.ms,
+                    initialTimerDuration: chosenDuration,
+                    onTimerDurationChanged: (duration) {
+                      chosenDuration = duration;
+                    },
+                  ),
+                ),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF245C46),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(sheetContext, chosenDuration);
+                  },
+                  child: const Text('Set Duration'),
+                ),
+              ],
+            ),
           ),
+        );
+      },
+    );
+
+    if (!mounted || result == null) return;
+
+    timer?.cancel();
+
+    setState(() {
+      selectedDurationSeconds = result.inSeconds;
+      remainingSeconds = result.inSeconds;
+      isRunning = false;
+      hasStarted = false;
+    });
+  }
+
+  Future<void> editTimeManually() async {
+    if (isRunning) return;
+
+    final controller = TextEditingController(text: formatTime());
+
+    final result = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) {
+        String? errorMessage;
+
+        return StatefulBuilder(
+          builder: (context, updateDialog) {
+            return AlertDialog(
+              title: const Text('Enter Walking Duration'),
+              content: TextField(
+                controller: controller,
+                autofocus: true,
+                keyboardType: TextInputType.datetime,
+                decoration: InputDecoration(
+                  labelText: 'Minutes:Seconds',
+                  hintText: '05:00',
+                  helperText: 'Example: 12:30',
+                  errorText: errorMessage,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    final parts = controller.text.trim().split(':');
+
+                    final minutes = parts.length == 2
+                        ? int.tryParse(parts[0])
+                        : null;
+                    final seconds = parts.length == 2
+                        ? int.tryParse(parts[1])
+                        : null;
+
+                    if (minutes == null ||
+                        seconds == null ||
+                        minutes < 0 ||
+                        minutes > 59 ||
+                        seconds < 0 ||
+                        seconds > 59 ||
+                        (minutes == 0 && seconds == 0)) {
+                      updateDialog(() {
+                        errorMessage = 'Enter a valid time, like 12:30';
+                      });
+                      return;
+                    }
+
+                    Navigator.pop(dialogContext, minutes * 60 + seconds);
+                  },
+                  child: const Text('Set Duration'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    // Dispose after the dialog finishes closing.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.dispose();
+    });
+
+    if (!mounted || result == null) return;
+
+    timer?.cancel();
+
+    setState(() {
+      selectedDurationSeconds = result;
+      remainingSeconds = result;
+      isRunning = false;
+      hasStarted = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: Colors.white,
+      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.timer_outlined,
+                  size: 18,
+                  color: Color(0xFF245C46),
+                ),
+                const SizedBox(width: 6),
+                InkWell(
+                  onTap: isRunning ? null : editTimeManually,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      formatTime(),
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF245C46),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Set custom time',
+                  icon: const Icon(Icons.access_time, size: 20),
+                  onPressed: isRunning ? null : showCustomDurationPicker,
+                ),
+              ],
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF245C46),
+                  ),
+                  onPressed: isRunning
+                      ? pauseCountdown
+                      : (remainingSeconds > 0 ? startCountdown : null),
+                  child: Text(
+                    isRunning
+                        ? 'Pause'
+                        : hasStarted
+                        ? 'Resume'
+                        : 'Start',
+                  ),
+                ),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF245C46),
+                  ),
+                  onPressed: resetCountdown,
+                  child: const Text('Reset'),
+                ),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 20),
-        Text(
-          formatTime(),
-          style: const TextStyle(
-            fontSize: 60,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 20),
-        Row(
-  mainAxisAlignment: MainAxisAlignment.center,
-  children: [
-    ElevatedButton(
-      onPressed: isRunning || remainingSeconds == 0
-          ? null
-          : startCountdown,
-      child: Text(
-        remainingSeconds == 300 ? 'Start' : 'Resume',
       ),
-    ),
-    const SizedBox(width: 12),
-    ElevatedButton(
-      onPressed: isRunning ? pauseCountdown : null,
-      child: const Text('Pause'),
-    ),
-  ],
-),
-      ],
-    ),
-  );
-}
+    );
+  }
 }

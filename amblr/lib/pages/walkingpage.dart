@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:amblr/pages/walkingpage_a.dart';
 import 'package:amblr/timerCountdownScreen.dart';
 // import 'dart:nativewrappers/_internal/vm/lib/ffi_allocation_patch.dart';
 import 'package:amblr/objects/speechhandler.dart';
@@ -103,32 +104,93 @@ class _WalkingpageState extends State<Walkingpage> {
 
   @override
   Widget build(BuildContext context) {
+    bool useVersionB = true;
+
+    if (useVersionB == false) {
+      return const WalkingPageA();
+    }
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.green[900],
         centerTitle: true,
         title: const Text(
-          'New Brainstorming',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
+          'New Brainstorminbbg',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30, color: Colors.white),
         ),
       ),
       // it displays the walking map above the countdown timer.
       // Expanded gives more space to the map while keeping
       // the timer visible at the bottom of the walking page.
-    body: const Column(
-    children: [
-      //it displays the map in the upper half of the screen.
-    Expanded(
-      //// changed flex to 1 to give the countdown more room so its buttons are visible.
-      flex: 1,
-      child: WalkingMap(),
-    ),
-    Expanded(
-      flex: 1,
-      child: TimerCountDownScreen(),
-    ),
-  ],
-),
+
+      body: Column(
+        children: [
+          // Map and countdown share the same area.
+          Expanded(
+            flex: 2,
+            child: Stack(
+              children: [
+                const Positioned.fill(child: WalkingMap()),
+
+                // Compact timer floating over the map.
+                const Positioned(
+                  top: 12,
+                  left: 12,
+                  child: TimerCountDownScreen(),
+                ),
+              ],
+            ),
+          ),
+
+          // Brainstorm editor area.
+          Expanded(
+            flex: 3,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Your Brainstorm',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey),
+                      ),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          spokenWords.isEmpty
+                              ? 'Your spoken ideas will appear here as you walk...'
+                              : spokenWords.toString(),
+                          style: TextStyle(
+                            fontSize: 16,
+                            height: 1.5,
+                            color: spokenWords.isEmpty
+                                ? Colors.grey
+                                : Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
+//most people preferred 2nd version
+// be able to edit the timer instead of the dropdown.
+//maybe be able to scroll minutes and select like the default clock app in device
+// add line below the countdown timer
+//fix the layout and color (goadrich)
