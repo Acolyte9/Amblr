@@ -28,16 +28,16 @@ class AmblrPauseDisplay extends StatefulWidget {
 class PauseDisplayState extends State<AmblrPauseDisplay> {
   // late Timer _timer;
 
-  void saveDocument() {
+  Future<void> saveDocument() async {
     // try
     // {
     StorageHandler storage = StorageHandler();
     // await
-    storage.update(
+    int id_ = await storage.insert(
       // widget.documentId,
       Note(
         body: widget.document.body,
-        id: widget.document.id,
+        // id: widget.document.id,
         title: widget.document.title,
         created: DateTime.now(),
         modified: DateTime.now(),
@@ -46,6 +46,7 @@ class PauseDisplayState extends State<AmblrPauseDisplay> {
       // widget.document.title = title,
       // content: textController.text,
     );
+    widget.document.setId(id_);
 
     // if (!mounted) return;
 
