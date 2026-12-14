@@ -4,13 +4,10 @@ import 'package:amblr/pages/walkingpage_a.dart';
 import 'package:amblr/timerCountdownScreen.dart';
 // import 'dart:nativewrappers/_internal/vm/lib/ffi_allocation_patch.dart';
 import 'package:amblr/objects/speechhandler.dart';
-import 'package:amblr/pages/finishwalkpage.dart';
 import 'package:flutter/material.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import 'package:amblr/objects/accelerationcheck.dart';
-import 'package:amblr/objects/note.dart';
-import 'package:amblr/widgets/pausedisplay.dart';
 import 'package:amblr/pages/walkingmap.dart';
 
 class Walkingpage extends StatefulWidget {
@@ -21,31 +18,58 @@ class Walkingpage extends StatefulWidget {
 }
 
 class _WalkingpageState extends State<Walkingpage> {
-  StringBuffer spokenWords = StringBuffer();
+  final TextEditingController brainstormController = TextEditingController();
+  String partialWords = '';
+  String speechError = '';
+  bool timerRunning = false;
+  bool recordingRequested = false;
   final SpeechRecognition sr = SpeechRecognition();
   final Accelcheck accelcheck = Accelcheck();
 
   List<AccelerometerEvent> _accelerometerValues = [];
   late Timer _timer;
 
-  bool pauseup = false;
   //String _document = '';
-  late final AmblrPauseDisplay _pausedisplay;
 
   // save the route of this page
-  MaterialPageRoute<void>? _pauseRoute;
 
   late StreamSubscription<AccelerometerEvent> _accelerometerSubscription;
+  void _updateRecording() {
+    final shouldRecord = timerRunning && !accelcheck.isStill();
+
+    if (shouldRecord == recordingRequested) return;
+
+    recordingRequested = shouldRecord;
+
+    if (shouldRecord) {
+      sr.startListening();
+    } else {
+      sr.pauseListening();
+      if (mounted) {
+        setState(() {
+          partialWords = '';
+          speechError = '';
+        });
+      }
+    }
+  }
+
+  void onTimerRunningChanged(bool running) {
+    if (!mounted) return;
+
+    setState(() {
+      timerRunning = running;
+      speechError = '';
+    });
+
+    _updateRecording();
+  }
 
   @override
   void initState() {
     super.initState();
 
     sr.addSubscriber(onSpeechRecognized);
-    sr.startListening();
-    _pausedisplay = AmblrPauseDisplay(
-      document: Note(title: '', body: spokenWords.toString()),
-    );
     // TODO: pass the current transcribed document here instead of the empty string.
     // The speech-to-text should pause while the walking page is paused, so this only
     // needs a snapshot of the content recorded so far.
@@ -55,50 +79,55 @@ class _WalkingpageState extends State<Walkingpage> {
     });
     // Subscribe to accelerometer events
 
-    _timer = Timer.periodic(const Duration(milliseconds: 10), (_) {
+    _timer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       _checkAccel();
     });
   }
 
   void onSpeechRecognized() {
+    if (!mounted) return;
+
+    final finalText = sr.getLastRecognizedText();
+    final partialText = sr.getLastPartialText();
+    final error = sr.getLastError();
+
+    if (!recordingRequested) return;
+
     setState(() {
-      spokenWords.write(sr.getLastPartialText());
+      if (error.isNotEmpty) {
+        speechError = error;
+      }
+
+      if (finalText.isNotEmpty) {
+        final currentText = brainstormController.text.trimRight();
+
+        brainstormController.text = currentText.isEmpty
+            ? finalText
+            : '$currentText $finalText';
+
+        partialWords = '';
+      } else {
+        partialWords = partialText;
+      }
     });
   }
 
   void _checkAccel() {
-    if (_accelerometerValues.isEmpty) return;
+    if (_accelerometerValues.isEmpty || !mounted) return;
 
     final event = _accelerometerValues.last;
+
     accelcheck.accelUpdate(event.x, event.y, event.z);
 
-    if (accelcheck.isStill()) {
-      if (!pauseup) {
-        pauseup = true;
-        sr.pauseListening();
-        Navigator.push<void>(
-          context,
-          MaterialPageRoute<void>(
-            builder: (context) {
-              return _pausedisplay;
-            },
-          ),
-        ).whenComplete(() {
-          pauseup = false;
-        });
-      }
-    } else {
-      if (pauseup) {
-        sr.startListening();
-        Navigator.pop(context);
-      }
-    }
+    _updateRecording();
   }
 
   @override
   void dispose() {
     _timer.cancel();
     _accelerometerSubscription.cancel();
+    sr.discarting();
+    brainstormController.dispose();
     super.dispose();
   }
 
@@ -114,8 +143,12 @@ class _WalkingpageState extends State<Walkingpage> {
         backgroundColor: Colors.green[900],
         centerTitle: true,
         title: const Text(
-          'New Brainstorminbbg',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30, color: Colors.white),
+          'New Brainstorming',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 30,
+            color: Colors.white,
+          ),
         ),
       ),
       // it displays the walking map above the countdown timer.
@@ -132,10 +165,12 @@ class _WalkingpageState extends State<Walkingpage> {
                 const Positioned.fill(child: WalkingMap()),
 
                 // Compact timer floating over the map.
-                const Positioned(
+                Positioned(
                   top: 12,
                   left: 12,
-                  child: TimerCountDownScreen(),
+                  child: TimerCountDownScreen(
+                    onRunningChanged: onTimerRunningChanged,
+                  ),
                 ),
               ],
             ),
@@ -149,6 +184,11 @@ class _WalkingpageState extends State<Walkingpage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (recordingRequested && speechError.isNotEmpty)
+                    Text(
+                      'Microphone error: $speechError',
+                      style: const TextStyle(color: Colors.red),
+                    ),
                   const Text(
                     'Your Brainstorm',
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -164,19 +204,37 @@ class _WalkingpageState extends State<Walkingpage> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.grey),
                       ),
-                      child: SingleChildScrollView(
-                        child: Text(
-                          spokenWords.isEmpty
-                              ? 'Your spoken ideas will appear here as you walk...'
-                              : spokenWords.toString(),
-                          style: TextStyle(
-                            fontSize: 16,
-                            height: 1.5,
-                            color: spokenWords.isEmpty
-                                ? Colors.grey
-                                : Colors.black87,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: brainstormController,
+                              readOnly: recordingRequested,
+                              maxLines: null,
+                              expands: true,
+                              textAlignVertical: TextAlignVertical.top,
+                              decoration: InputDecoration(
+                                hintText: 'Your spoken ideas will appear here as you walk...',
+                                border: InputBorder.none,
+                              ),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                height: 1.5,
+                                color: Colors.black87,
+                              ),
+                            ),
                           ),
-                        ),
+                          if (recordingRequested && partialWords.isNotEmpty)
+                            Text(
+                              partialWords,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),

@@ -5,7 +5,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 class TimerCountDownScreen extends StatefulWidget {
-  const TimerCountDownScreen({super.key});
+  final ValueChanged<bool>? onRunningChanged;
+
+  const TimerCountDownScreen({super.key, this.onRunningChanged});
 
   @override
   State<TimerCountDownScreen> createState() => _TimerCountDownScreenState();
@@ -35,6 +37,7 @@ class _TimerCountDownScreenState extends State<TimerCountDownScreen> {
       isRunning = true;
       hasStarted = true;
     });
+    widget.onRunningChanged?.call(true);
 
     timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
@@ -49,6 +52,10 @@ class _TimerCountDownScreenState extends State<TimerCountDownScreen> {
           timer.cancel();
         }
       });
+
+      if (remainingSeconds == 0) {
+        widget.onRunningChanged?.call(false);
+      }
     });
   }
 
@@ -58,6 +65,7 @@ class _TimerCountDownScreenState extends State<TimerCountDownScreen> {
     setState(() {
       isRunning = false;
     });
+    widget.onRunningChanged?.call(false);
   }
 
   void resetCountdown() {
@@ -68,6 +76,7 @@ class _TimerCountDownScreenState extends State<TimerCountDownScreen> {
       isRunning = false;
       hasStarted = false;
     });
+    widget.onRunningChanged?.call(false);
   }
 
   Future<void> showCustomDurationPicker() async {
@@ -125,6 +134,7 @@ class _TimerCountDownScreenState extends State<TimerCountDownScreen> {
       isRunning = false;
       hasStarted = false;
     });
+    widget.onRunningChanged?.call(false);
   }
 
   Future<void> editTimeManually() async {
@@ -208,6 +218,7 @@ class _TimerCountDownScreenState extends State<TimerCountDownScreen> {
       isRunning = false;
       hasStarted = false;
     });
+    widget.onRunningChanged?.call(false);
   }
 
   @override

@@ -15,7 +15,7 @@ class SpeechRecognition {
   String _errorMessage = '';
   bool _isListening = false;
 
-  String _selectedLocale = 'en-IN';
+  final String _selectedLocale = 'en-IN';
 
   SpeechRecognition() {
     updateCallbackList = List.empty(growable: true);
@@ -24,8 +24,7 @@ class SpeechRecognition {
       final data = eventMap['data'];
 
       if (event == 'partialResult') {
-        //it will stores the partial as preview and the final in the note
-        _partialText += data;
+        _partialText = data?.toString() ?? '';
       } else if (event == 'result') {
         _partialText = '';
         _recognizedText = data?.toString() ?? '';
@@ -62,9 +61,15 @@ class SpeechRecognition {
     return _isListening;
   }
 
-  void startListening() {
-    _speechHandler.startListening(localeId: _selectedLocale);
-    _isListening = true;
+  Future<void> startListening() async {
+    try {
+      await _speechHandler.startListening(localeId: _selectedLocale);
+      _isListening = true;
+    } catch (e) {
+      _isListening = false;
+      _errorMessage = e.toString();
+      onTextGet();
+    }
   }
 
   void pauseListening() {

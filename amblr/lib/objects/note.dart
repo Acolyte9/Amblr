@@ -1,12 +1,14 @@
 class Note {
-  int? id;
+  int id;
   String? title;
   String? body;
   DateTime? created;
   DateTime? modified;
 
   //Add extra metadata (Date created, Date modified, Length of body?, etc)
-  Note({this.id, this.title, this.body, this.created, this.modified});
+  Note(
+    // Map<String, Object> map, 
+    {required this.id, this.title, this.body, this.created, this.modified});
 
   void setId(int id_)
   {

@@ -7,11 +7,13 @@ import 'package:flutter/material.dart';
 // import 'package:amblr/objects/accelerationcheck.dart';
 
 class AmblrPauseDisplay extends StatefulWidget {
-  final Note document;
+  // final Note document;
+  final String text;
   const AmblrPauseDisplay({
     super.key,
     // required this.accelcheck,
-    required this.document,
+    // required this.document,
+    required this.text,
   });
 
   // final Accelcheck? accelcheck;
@@ -28,24 +30,26 @@ class AmblrPauseDisplay extends StatefulWidget {
 class PauseDisplayState extends State<AmblrPauseDisplay> {
   // late Timer _timer;
 
-  void saveDocument() {
+  Future<Note> saveDocument() async {
     // try
     // {
     StorageHandler storage = StorageHandler();
     // await
-    storage.update(
-      // widget.documentId,
-      Note(
-        body: widget.document.body,
-        id: widget.document.id,
-        title: widget.document.title,
+
+    Note newNote = Note(
+        body: widget.text,
+        // id: widget.document.id,
+        id: 0,
+        // title: widget.document.title,
+        title: '',
         created: DateTime.now(),
         modified: DateTime.now(),
-      ),
+      );
 
-      // widget.document.title = title,
-      // content: textController.text,
-    );
+    int id_ = await storage.insert(newNote);
+    newNote.setId(id_);
+
+    return newNote;
 
     // if (!mounted) return;
 
@@ -91,12 +95,15 @@ class PauseDisplayState extends State<AmblrPauseDisplay> {
                 textStyle: TextStyle(fontSize: 20),
                 backgroundColor: Colors.green,
               ),
-              onPressed: () {
-                saveDocument();
+              onPressed: () async {
+                Note document = await saveDocument();
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute<void>(
-                    builder: (_) => Finishwalkpage(document: widget.document),
+                    builder: (_) => Finishwalkpage(
+                      // id: widget.document.id
+                      document: document
+                      ),
                   ),
                   ModalRoute.withName('/'),
                 );
