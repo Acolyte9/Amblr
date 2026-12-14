@@ -45,7 +45,8 @@ class _WalkingpageState extends State<Walkingpage> {
     sr.addSubscriber(onSpeechRecognized);
     sr.startListening();
     _pausedisplay = AmblrPauseDisplay(
-      document: Note(title: '', body: spokenWords.toString()),
+      // document: Note(title: '', body: spokenWords.toString()),
+      text: spokenWords.toString(),
     );
     // TODO: pass the current transcribed document here instead of the empty string.
     // The speech-to-text should pause while the walking page is paused, so this only
@@ -187,8 +188,7 @@ class _WalkingpageState extends State<Walkingpage> {
                         child: Text(
                           spokenWords.isEmpty && partialWords.isEmpty
                               ? 'Your spoken ideas will appear here as you walk...'
-                              : '${spokenWords.toString()} ${partialWords}'
-                                    .trim(),
+                              : '${spokenWords.toString()} ${partialWords}'.trim(),
                           style: TextStyle(
                             fontSize: 16,
                             height: 1.5,
